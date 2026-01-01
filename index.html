@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Math Master Challenge</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+
+<style>
+:root {
+    --bg1: linear-gradient(135deg, #ff6b6b 0%, #feca57 25%, #48dbfb 50%, #ff9ff3 75%, #54a0ff 100%);
+    --card-bg: rgba(255, 255, 255, 0.95);
+    --card-bg-dark: rgba(20, 25, 40, 0.95);
+    --text: #1a1a2e;
+    --text-light: #0f3460;
+    --input-bg: rgba(255, 255, 255, 0.9);
+    --input-border: rgba(59, 130, 246, 0.4);
+    --accent: #3b82f6;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --glass-bg: rgba(255, 255, 255, 0.15);
+    --shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    --shadow-lg: 0 35px 60px -12px rgba(0, 0, 0, 0.3);
+    --glow: 0 0 30px rgba(59, 130, 246, 0.5);
+}
+body.dark {
+    --bg1: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+    --card-bg: var(--card-bg-dark);
+    --card-bg-dark: rgba(15, 15, 35, 0.95);
+    --text: #e2e8f0;
+    --text-light: #cbd5e1;
+    --input-bg: rgba(40, 45, 65, 0.8);
+    --input-border: rgba(99, 102, 241, 0.3);
+    --accent: #6366f1;
+    --success: #34d399;
+    --warning: #fbbf24;
+    --danger: #f87171;
+    --glass-bg: rgba(255, 255, 255, 0.05);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    background: var(--bg1);
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow-x: hidden;
+    color: var(--text);
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    -webkit-tap-highlight-color: transparent;
+    max-width: 100vw;
+    backdrop-filter: blur(20px);
+}
+
+.theme-toggle {
+    position: fixed;
+    top: 25px;
+    right: 25px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50px;
+    padding: 12px 20px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+    box-shadow: var(--shadow);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    user-select: none;
+    z-index: 1000;
+    letter-spacing: 0.5px;
+}
+.theme-toggle:hover {
+    transform: translateY(-2px) scale(1.05);
+    box-shadow: var(--glow);
+    border-color: var(--accent);
+}
+
+.container {
+    background: var(--card-bg);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    padding: 40px 35px 60px 35px;
+    width: 90vw;
+    max-width: 420px;
+    max-height: 90vh;
+    border-radius: 32px;
+    box-shadow: var(--shadow-lg);
+    text-align: center;
+    display: none;
+    animation: slideInUp 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: all 0.5s ease;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    position: relative;
+}
+.active { display: block; }
+
+h1.app-title {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 0 0 20px 0;
+    background: linear-gradient(135deg, #ff6b6b, #4ecdc4, #45b7d1, #f9ca24);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: -0.5px;
+    animation: glowPulse 2s ease-in-out infinite alternate;
+}
+
+@keyframes glowPulse {
+    0% { filter: drop-shadow(0 0 4px rgba(255, 107, 107, 0.4)); }
+    100% { filter: drop-shadow(0 0 12px rgba(78, 205, 196, 0.6)); }
+}
+
+@keyframes slideInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px) scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+h2 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 0 0 30px 0;
+    color: var(--text-light);
+    letter-spacing: 0.25px;
+}
+
+.btn {
+    padding: 18px 24px;
+    width: 100%;
+    margin: 12px 0;
+    border: none;
+    font-size: 16px;
+    font-weight: 600;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    color: white;
+    position: relative;
+    overflow: hidden;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    font-size: 14px;
+}
+.btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    transition: left 0.5s;
+}
+.btn:hover::before { left: 100%; }
+.btn:active { transform: scale(0.97) translateY(2px); }
+.btn:hover { transform: translateY(-3px); box-shadow: var(--glow); }
+
+.easy { background: linear-gradient(135deg, #10b981, #059669); }
+.medium { 
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: white;
+}
+.hard { 
+    background: linear-gradient(135deg, #f59e0b, #ea580c); 
+    color: white;
+}
+.expert { 
+    background: linear-gradient(135deg, #ef4444, #dc2626); 
+}
+.mode-btn { 
+    background: linear-gradient(135deg, var(--accent), #3730a3); 
+}
+.quit-btn { 
+    background: linear-gradient(135deg, #ef4444, #b91c1c);
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    width: auto;
+    padding: 12px 24px;
+}
+.replay-btn { 
+    background: linear-gradient(135deg, #10b981, #059669); 
+}
+.home-btn { 
+    background: linear-gradient(135deg, #6b7280, #4b5563); 
+}
+
+input {
+    padding: 25px;
+    width: 90%;
+    font-size: 28px;
+    font-weight: 700;
+    border-radius: 28px;
+    border: 3px solid var(--input-border);
+    text-align: center;
+    background: var(--input-bg);
+    color: var(--text);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    outline: none;
+    margin: 35px 0;
+    letter-spacing: 2px;
+    backdrop-filter: blur(15px);
+    cursor: text;
+}
+input:focus {
+    border-color: var(--accent);
+    box-shadow: var(--glow);
+    transform: scale(1.03);
+}
+input::placeholder {
+    color: rgba(26, 26, 46, 0.4);
+    font-weight: 500;
+    letter-spacing: 1px;
+}
+input.correct {
+    border-color: var(--success);
+    background: rgba(16, 185, 129, 0.15);
+    box-shadow: 0 0 30px rgba(16, 185, 129, 0.4);
+}
+input.wrong {
+    border-color: var(--danger);
+    background: rgba(239, 68, 68, 0.15);
+    box-shadow: 0 0 30px rgba(239, 68, 68, 0.4);
+}
+
+#progressBar {
+    width: 100%;
+    height: 10px;
+    background: rgba(0, 0, 0, 0.1);
+    border-radius: 25px;
+    overflow: hidden;
+    margin: 30px 0;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+}
+#progressFill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--success), #34d399, #10b981);
+    border-radius: 25px;
+    transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 0 25px rgba(16, 185, 129, 0.5);
+}
+
+.stats {
+    margin: 18px 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-light);
+    letter-spacing: 0.8px;
+}
+
+#comboText {
+    min-height: 28px;
+    margin: 15px 0;
+    font-weight: 600;
+}
+
+.summary-container {
+    max-height: 350px;
+    overflow-y: auto;
+    text-align: left;
+    margin-top: 25px;
+    padding-right: 10px;
+}
+.summary-card {
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 24px;
+    padding: 25px;
+    margin: 18px 0;
+    backdrop-filter: blur(15px);
+    transition: all 0.3s ease;
+}
+.summary-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+}
+.summary-card.correct {
+    background: rgba(16, 185, 129, 0.2);
+    border-color: var(--success);
+}
+.summary-card.wrong {
+    background: rgba(239, 68, 68, 0.2);
+    border-color: var(--danger);
+}
+.summary-card h4 {
+    margin: 0 0 15px 0;
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--text);
+}
+.summary-card p {
+    margin: 10px 0;
+    font-size: 16px;
+    opacity: 0.95;
+}
+
+#summaryPage h1.app-title { margin-top: 20px; margin-bottom: 25px; }
+#summaryPage .stats {
+    margin-bottom: 15px;
+    font-weight: 800;
+    font-size: 22px;
+    text-align: center;
+    background: rgba(59, 130, 246, 0.15);
+    padding: 20px;
+    border-radius: 20px;
+    border: 1px solid rgba(59, 130, 246, 0.3);
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: rgba(0,0,0,0.1); border-radius: 12px; }
+::-webkit-scrollbar-thumb { 
+    background: rgba(59, 130, 246, 0.6); 
+    border-radius: 12px; 
+}
+::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+html, body {
+    overscroll-behavior: contain;
+    touch-action: manipulation;
+}
+
+@media (max-width: 450px) {
+    .container {
+        padding: 30px 25px 50px 25px;
+        width: 95vw;
+        border-radius: 24px;
+    }
+    input {
+        width: 92%;
+        font-size: 26px;
+    }
+}
+
+.confetti {
+    position: fixed;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    animation: fall 3s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+@keyframes fall {
+    to { 
+        transform: translateY(100vh) rotate(720deg); 
+        opacity: 0; 
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="theme-toggle">🌙 Dark Mode</div>
+
+<div class="container active" id="difficultyPage">
+    <h1 class="app-title">Math Master</h1>
+    <h2>Select Difficulty</h2>
+
+    <button class="btn easy">🟢 Easy</button>
+    <button class="btn medium">🟡 Medium</button>
+    <button class="btn hard">🟠 Hard</button>
+    <button class="btn expert">🔴 Expert</button>
+</div>
+
+<div class="container" id="modePage">
+    <h1 class="app-title">Math Master</h1>
+    <h2>Select Mode</h2>
+    <button class="btn mode-btn">1 Minute</button>
+    <button class="btn mode-btn">3 Minutes</button>
+    <button class="btn mode-btn">5 Minutes</button>
+    <button class="btn mode-btn">10 Minutes</button>
+    <button class="btn home-btn">⬅ Back</button>
+</div>
+
+<div class="container" id="quizPage">
+    <h1 class="app-title">Math Master</h1>
+    <button class="btn quit-btn">Quit</button>
+    <div id="progressBar"><div id="progressFill"></div></div>
+    <div class="stats" id="timer"></div>
+    <div class="stats" id="lives"></div>
+    <div class="stats" id="score"></div>
+    <div id="comboText"></div>
+    <h2 id="question" style="font-size: 32px; font-weight: 800; margin: 40px 0 20px 0; color: var(--text);"></h2>
+    <input type="number" id="answer" placeholder="Type Answer" autocomplete="off" inputmode="numeric" pattern="[0-9]*">
+</div>
+
+<div class="container" id="endPage">
+    <h1 class="app-title">Game Over</h1>
+    <h2 id="finalMsg" style="font-size: 24px; margin: 20px 0;"></h2>
+    <h2 id="finalScore" style="font-size: 36px; font-weight: 900; margin: 20px 0; background: linear-gradient(135deg, var(--accent), #06b6d4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;"></h2>
+    <button class="btn replay-btn">Play Again</button>
+    <button class="btn home-btn">Home</button>
+</div>
+
+<div class="container" id="summaryPage">
+    <h1 class="app-title">Game Summary</h1>
+    <div class="stats" id="finalScoreDisplay"></div>
+    <div class="stats" id="avgTimeDisplay"></div>
+    <div class="summary-container" id="summaryContainer"></div>
+    <button class="btn replay-btn">Play Again</button>
+    <button class="btn home-btn">Home</button>
+</div>
+
+<script>
+let difficulty, mode, score, timeLeft, correctAnswer, timer;
+let streak = 0;
+let questionStartTime, questionHistory = [];
+let autoAnswered = false;
+
+const Sounds = {
+    correct: new Audio("Sounds/Correct_ans.mp3"),
+    wrong: new Audio("Sounds/Wrong_ans.mp3"),
+    over: new Audio("Sounds/Game_over.mp3"),
+    click: new Audio("Sounds/Click.mp3"),
+    combo: new Audio("Sounds/Combo.mp3")
+};
+Object.values(Sounds).forEach(a => a.load());
+function playSound(k){ const a = Sounds[k]; if(a){ a.currentTime=0; a.play().catch(()=>{});} }
+
+function vibrate(ms){ if(navigator.vibrate) navigator.vibrate(ms); }
+
+const themeToggle = document.querySelector(".theme-toggle");
+
+function applySavedTheme() {
+    const saved = localStorage.getItem("theme");
+
+    if (saved === "dark") {
+        document.body.classList.add("dark");
+        themeToggle.textContent = "☀️ Light Mode";
+    } else {
+        document.body.classList.remove("dark");
+        themeToggle.textContent = "🌙 Dark Mode";
+    }
+}
+
+function toggleThemeUI(){
+    const nowDark = document.body.classList.toggle("dark");
+
+    localStorage.setItem("theme", nowDark ? "dark" : "light");
+
+    themeToggle.textContent = nowDark 
+        ? "☀️ Light Mode"
+        : "🌙 Dark Mode";
+}
+
+themeToggle.addEventListener("click", () => { playSound("click"); toggleThemeUI(); });
+applySavedTheme();
+
+function show(id){
+    document.querySelectorAll(".container").forEach(e=>e.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+}
+
+document.querySelectorAll(".btn.easy, .btn.medium, .btn.hard, .btn.expert").forEach(btn=>{
+    btn.addEventListener("click", e=>{
+        playSound("click");
+
+        if(e.target.classList.contains("easy")) difficulty = "easy";
+        else if(e.target.classList.contains("medium")) difficulty = "medium";
+        else if(e.target.classList.contains("hard")) difficulty = "hard";
+        else difficulty = "expert";
+
+        show("modePage");
+    });
+});
+
+document.querySelectorAll(".mode-btn").forEach((btn,i)=>{
+    btn.addEventListener("click",()=>{
+        playSound("click");
+        const modes=[60,180,300,600];
+        mode=modes[i];
+        score=0; streak=0;
+        timeLeft=mode;
+        questionHistory=[];
+        show("quizPage");
+        updateStats();
+        startTimer();
+        generateQuestion();
+        document.getElementById("answer").focus();
+    });
+});
+
+function startTimer(){
+    let lastTime = Date.now();
+    timer=setInterval(()=>{
+        let now = Date.now();
+        let delta = (now - lastTime)/1000;
+        lastTime = now;
+        timeLeft -= delta;
+        if(timeLeft < 0) timeLeft = 0;
+        updateStats();
+        document.getElementById("progressFill").style.width=(timeLeft/mode)*100+"%";
+        if(timeLeft<=0){ clearInterval(timer); end("Time's up!"); }
+    },50);
+}
+
+function r(a,b){ return Math.floor(Math.random()*(b-a+1))+a; }
+function wholeDivision(div){ let m=r(1,20); return [div*m, div]; }
+
+function generateQuestion() {
+    autoAnswered = false;
+
+    let t, a, b, c, expr;
+    questionStartTime = Date.now();
+
+    if (difficulty === "easy") {
+        const types=[1,2,3,4,5]; t=types[r(0,types.length-1)];
+        switch(t){
+            case 1: a=r(1,20); b=r(1,20); expr=`${a} + ${b}`; break;
+            case 2: a=r(5,30); b=r(1,a); expr=`${a} - ${b}`; break;
+            case 3: a=r(2,10); b=r(2,10); expr=`${a} × ${b}`; break;
+            case 4: b=r(2,10); [a,b]=wholeDivision(b); expr=`${a} ÷ ${b}`; break;
+            case 5: a=r(2,10); b=r(2,10); c=r(1,10); expr=`${a} × ${b} + ${c}`; break;
+        }
+    }
+    else if (difficulty === "medium") {
+        const types=[1,2,3,4,5]; t=types[r(0,types.length-1)];
+        switch(t){
+            case 1: a=r(10,80); b=r(10,80); expr=`${a}+${b}`; break;
+            case 2: a=r(20,100); b=r(10,80); expr=`${a}-${b}`; break;
+            case 3: a=r(5,20); b=r(5,20); expr=`${a}×${b}`; break;
+            case 4: b=r(2,15); [a,b]=wholeDivision(b); expr=`${a}÷${b}`; break;
+            case 5: a=r(10,50); b=r(5,20); c=r(2,15); expr=`(${a}×${b})+${c}`; break;
+        }
+    }
+    else if (difficulty === "hard") {
+        const types=[1,2,3,4,5]; t=types[r(0,types.length-1)];
+        switch(t){
+            case 1: a=r(50,150); b=r(50,150); expr=`${a} + ${b}`; break;
+            case 2: a=r(80,200); b=r(30,120); expr=`${a} - ${b}`; break;
+            case 3: a=r(10,30); b=r(10,30); expr=`${a} × ${b}`; break;
+            case 4: b=r(2,20); [a,b]=wholeDivision(b); expr=`${a} ÷ ${b}`; break;
+            case 5: a=r(20,60); b=r(10,40); c=r(5,25); expr=`(${a} × ${b}) + ${c}`; break;
+        }
+    }
+    else if (difficulty === "expert") {
+        const types=[1,2,3,4,5,6,7,8]; t=types[r(0,types.length-1)];
+        switch(t){
+            case 1: a=r(150,600); b=r(100,500); expr=`${a} × ${b}`; break;
+            case 2: a=r(50,300); b=r(30,200); c=r(10,60); expr=`(${a} + ${b}) × ${c}`; break;
+            case 3: a=r(100,500); b=r(100,500); expr=`${a} - ${b}`; break;
+            case 4: a=r(200,1000); b=r(7,50); expr=`${a} ÷ ${b}`; break;
+            case 5: a=r(2,15); b=r(2,5); expr=`${a} ^ ${b}`; break;
+            case 6: a=r(40,150); b=r(20,100); c=r(10,60); expr=`(${a} × ${b}) - (${c} × ${r(5,25)}) + ${r(10,50)}`; break;
+            case 7: a=(r(100,500)/10).toFixed(1); b=(r(50,300)/10).toFixed(1); c=r(2,15); expr=`(${a} + ${b}) × ${c}`; break;
+            case 8: a=r(200,900); b=r(20,70); c=r(10,200); expr=`(${a} ÷ ${b}) + ${c}`; break;
+        }
+    }
+
+    correctAnswer = eval(expr.replace(/×/g,"*").replace(/÷/g,"/").replace(/\^/g,"**"));
+    correctAnswer = Math.round(correctAnswer * 100) / 100;
+    document.getElementById("question").innerText = expr;
+}
+
+document.addEventListener("keypress", e=>{
+    if(e.key==="Enter" && document.getElementById("quizPage").classList.contains("active"))
+        submitAnswer();
+});
+
+document.getElementById("answer").addEventListener("input", () => {
+    if (autoAnswered) return;
+
+    const val = document.getElementById("answer").value;
+    if (val === "" || isNaN(val)) return;
+
+    if (Math.abs(parseFloat(val) - correctAnswer) < 0.01) {
+        autoAnswered = true;
+        submitAnswer();
+    }
+});
+
+function submitAnswer(){
+    let ans = document.getElementById("answer").value;
+    if(ans==="") return;
+    ans = parseFloat(ans);
+
+    let fb=document.getElementById("comboText");
+    let input=document.getElementById("answer");
+    let timeTaken = ((Date.now() - questionStartTime)/1000).toFixed(2);
+
+    questionHistory.push({
+        question: document.getElementById("question").innerText,
+        userAnswer: ans,
+        correctAnswer: correctAnswer,
+        timeTaken: timeTaken,
+        correct: Math.abs(ans-correctAnswer)<0.01
+    });
+
+    if(Math.abs(ans - correctAnswer) < 0.01){
+        score++; streak++;
+        playSound("correct"); vibrate(40); confetti();
+        input.classList.add("correct");
+        setTimeout(()=>input.classList.remove("correct"),500);
+
+        document.getElementById("answer").value="";
+        updateStats(); generateQuestion();
+    }
+    else{
+        playSound("wrong"); vibrate(120); streak=0;
+        input.classList.add("wrong");
+        setTimeout(()=>input.classList.remove("wrong"),500);
+
+        fb.innerHTML=`<span style="color:var(--danger); font-weight:700; font-size:18px;">Wrong! Correct: ${correctAnswer}</span>`;
+        document.getElementById("answer").value="";
+        updateStats();
+
+        setTimeout(()=>{
+            fb.innerHTML="";
+            generateQuestion();
+        },1500);
+    }
+}
+
+document.querySelector(".quit-btn").addEventListener("click",()=>{
+    playSound("click");
+    end("Game ended by user");
+});
+
+function confetti(){
+    for(let i=0;i<25;i++){
+        let d=document.createElement("div");
+        d.className="confetti";
+        d.style.left=Math.random()*100+"vw";
+        d.style.background=`hsl(${Math.random()*360},100%,50%)`;
+        d.style.animationDuration=(Math.random()*2+2)+"s";
+        document.body.appendChild(d);
+        setTimeout(()=>d.remove(),3000);
+    }
+}
+
+function end(msg){
+    clearInterval(timer);
+    playSound("over");
+    vibrate(300);
+    document.getElementById("finalMsg").innerText=msg;
+    document.getElementById("finalScore").innerText="Score: "+score;
+    displaySummary();
+    show("summaryPage");
+}
+
+function updateStats(){
+    document.getElementById("score").innerText="Score: "+score;
+    document.getElementById("lives").innerText="";
+    document.getElementById("timer").innerText="Time: "+Math.max(0,Math.floor(timeLeft))+"s";
+    let fill = (timeLeft/mode)*100;
+    document.getElementById("progressFill").style.width=fill+"%";
+}
+
+function displaySummary(){
+    const container = document.getElementById("summaryContainer");
+    container.innerHTML="";
+
+    questionHistory.forEach(q=>{
+        const card = document.createElement("div");
+        card.className="summary-card "+(q.correct?"correct":"wrong");
+        card.innerHTML=`<h4>Q: ${q.question}</h4>
+                        <p><strong>Your Answer:</strong> ${q.userAnswer}</p>
+                        <p><strong>Correct Answer:</strong> ${q.correctAnswer}</p>
+                        <p><strong>Time:</strong> ${q.timeTaken}s</p>`;
+        container.appendChild(card);
+    });
+
+    const totalQuestions = questionHistory.length;
+    const correctAnswers = questionHistory.filter(q=>q.correct).length;
+    const avgTime = totalQuestions > 0 ? (questionHistory.reduce((sum, q) => sum + parseFloat(q.timeTaken), 0) / totalQuestions).toFixed(2) : 0;
+
+    // Show just the score number (40 instead of 40/40)
+    document.getElementById("finalScoreDisplay").innerText = `Score: ${correctAnswers}`;
+
+    document.getElementById("avgTimeDisplay").innerText =
+        `Avg Time: ${avgTime}s per question`;
+}
+
+document.querySelectorAll(".replay-btn").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+        playSound("click");
+        show("difficultyPage");
+    });
+});
+document.querySelectorAll(".home-btn").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+        playSound("click");
+        show("difficultyPage");
+    });
+});
+</script>
+</body>
+</html>
